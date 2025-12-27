@@ -1,0 +1,89 @@
+services:
+  # ======================
+  # 1️⃣ Prometheus
+  # ======================
+  prometheus: # ➤ Dùng để thu thập và lưu trữ dữ liệu giám sát (monitoring metrics)
+    # Prometheus là database dạng time-series — lưu dữ liệu theo mốc thời gian (như CPU, RAM, Network,...)
+    # Thường dùng để theo dõi hệ thống, container, app performance, v.v.
+    # ⚠️ Không tối ưu để lưu dữ liệu lâu dài (thường chỉ giữ ~14 ngày rồi xóa).
+    image: prom/prometheus:latest
+    container_name: t2311e_prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml  # File cấu hình Prometheus (nguồn metrics, tần suất scrape,...)
+    ports:
+      - "9090:9090"  # Mở giao diện web tại http://localhost:9090
+
+  # ======================
+  # 2️⃣ Node Exporter
+  # ======================
+  node-exporter: # ➤ Cung cấp metrics của máy chủ host (CPU, RAM, Disk, Network,...)
+    # Prometheus sẽ scrape (lấy dữ liệu) từ Node Exporter để biết tình trạng server Docker host.
+    image: prom/node-exporter:latest
+    container_name: t2311e_node_exporter
+    ports:
+      - "9100:9100"  # Endpoint metrics của Node Exporter
+    restart: unless-stopped  # Tự khởi động lại nếu container dừng
+
+  # ======================
+  # 3️⃣ cAdvisor
+  # ======================
+  cadvisor: # ➤ Giám sát container Docker
+    # Thu thập thông tin về CPU, RAM, I/O của từng container (khác với Node Exporter là mức host).
+    image: gcr.io/cadvisor/cadvisor
+    container_name: t2311e_cadvisor
+    volumes:
+      # Cần quyền đọc hệ thống host để lấy thông tin container
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    ports:
+      - "8080:8080"  # Giao diện web cAdvisor tại http://localhost:8080
+
+  # ======================
+  # 4️⃣ Grafana
+  # ======================
+  grafana: # ➤ Giao diện dashboard trực quan
+    # Grafana đọc dữ liệu từ Prometheus, PostgreSQL, hoặc Redis để tạo dashboard, biểu đồ, cảnh báo,...
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3000:3000"  # Truy cập http://localhost:3000
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin         # User đăng nhập Grafana
+      - GF_SECURITY_ADMIN_PASSWORD=admin@123 # Mật khẩu admin Grafana
+    volumes:
+      - grafana-storage:/var/lib/grafana  # Lưu dữ liệu dashboard, config, người dùng,...
+
+  # ======================
+  # 5️⃣ PostgreSQL
+  # ======================
+  postgres: # ➤ CSDL quan hệ chính của ứng dụng (business database)
+    # Lưu trữ dữ liệu người dùng, bài đăng, vị trí, bạn bè,... của app Social Map
+    image: postgres:15
+    container_name: t2311e-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin@123
+      POSTGRES_DB: social_map
+    ports:
+      - "5432:5432"  # Kết nối DB qua port 5432 (JDBC, Spring Boot,...)
+
+  # ======================
+  # 6️⃣ Redis
+  # ======================
+  redis: # ➤ Cache hoặc message broker
+    # Dùng để cache dữ liệu tạm (ví dụ token, session, vị trí tạm thời)
+    # Giúp tăng tốc độ truy cập, giảm tải PostgreSQL
+    image: redis:7.2
+    container_name: t2311e-redis
+    ports:
+      - '6379:6379'  # Cổng mặc định Redis
+    command: ["redis-server", "--requirepass", "admin@123" ] # Thiết lập mật khẩu bảo vệ Redis
+
+# ======================
+# 🔸 Volume dùng để lưu dữ liệu vĩnh viễn
+# ======================
+volumes:
+  influxdb-data:     # (Tạm để dành, có thể dùng sau nếu thêm InfluxDB)
+  grafana-storage:   # Lưu dữ liệu Grafana dashboard

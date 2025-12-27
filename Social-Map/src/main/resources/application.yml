@@ -1,0 +1,119 @@
+#server:
+#  port: 8001
+#spring:
+#
+#  # todo : differrence for cluster redis
+#  redis:
+#    host: localhost
+#    port: 6379
+#    password: admin@123
+#    timeout: 60000
+#    username: default   # Redis 6/7 mặc định user là "default"
+#    lettuce:
+#      pool:
+#        max-active: 8
+#  application:
+#    name: SpringBootApiApplication
+#  # datasource config (auto config)
+#  datasource:
+#    url: jdbc:postgresql://postgres:5432/social_map
+#    username: admin
+#    password: admin@123
+#    driver-class-name: org.postgresql.Driver
+#  jpa:
+#    show-sql: true
+#    properties:
+#      hibernate:
+#        format_sql: true
+#    hibernate:
+#      dialect: org.hibernate.dialect.PostgreSQLDialect
+#      ddl-auto: update
+#  logging:
+#    level:
+#      org:
+#        hibernate:
+#          SQL: DEBUG
+#          type:
+#            descriptor:
+#              sql:
+#                BasicBinder: TRACE
+#  security:
+#    oauth2:
+#      client:
+#        registration:
+#          google:
+#            client-id: 823164349823-3siusf1ggfpjsjvtuh85g5m55i84esp6.apps.googleusercontent.com
+#            client-secret: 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
+#            scope:
+#              - email
+#              - profile
+#
+#
+server:
+  port: 8001
+
+spring:
+  application:
+    name: SpringBootApiApplication
+
+
+  datasource:
+    # Database config (PostgreSQL)
+    url: jdbc:postgresql://localhost:5432/social_map
+    username: admin
+    password: khanh
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+      dialect: org.hibernate.dialect.PostgreSQLDialect
+      show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  redis:
+    host: localhost
+    port: 6379
+    password: admin@123
+    username: default
+    timeout: 60000
+    lettuce:
+      pool:
+        max-active: 8
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: 823164349823-3siusf1ggfpjsjvtuh85g5m55i84esp6.apps.googleusercontent.com
+            client-secret: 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
+            scope:
+              - email
+              - profile
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+
+logging:
+  level:
+    org:
+      hibernate:
+        SQL: DEBUG
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE
+
+# Cấu hình JWT
+jwt:
+  secret: QhGk3dE9hPzF2tX7yL4rS0jN1cM8vU6wY5iA2qB7uK5mX0eW9zA4gB3hC6dD1fE
+  expiration: 86400000  # 1 ngày (ms)86400000
+
+#Cấu hình Khóa
+app:
+  hash:
+    secret: "KienSida123213210sadmsd"
